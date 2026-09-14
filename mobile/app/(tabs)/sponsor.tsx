@@ -6,6 +6,7 @@ import { Screen } from "@/components/ui/Screen";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { DinnerCardSkeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/ui/Reveal";
 import { useToast } from "@/components/ui/Toast";
 import { SponsorDinnerCard } from "@/components/SponsorDinnerCard";
@@ -17,30 +18,46 @@ import { useResponsive } from "@/lib/responsive";
 import type { Dinner } from "@/types";
 
 function NonSponsorUpsell() {
+  const { isDesktop } = useResponsive();
   return (
-    <Screen>
-      <View style={styles.iconWrap}>
-        <Ionicons name="heart" size={32} color={colors.brand} />
+    <Screen fullBleed={isDesktop}>
+      <View style={[styles.upsellWrap, isDesktop && styles.upsellWrapDesktop]}>
+        <Reveal>
+          <View style={styles.iconWrap}>
+            <Ionicons name="heart" size={28} color={colors.brand} />
+          </View>
+          <Text style={styles.title}>Fund a real Shabbat table</Text>
+          <Text style={styles.subtitle}>
+            Browse hosts who need help covering their dinner's budget, fund the ones that speak to
+            you, and see the dinner actually happen.
+          </Text>
+        </Reveal>
+
+        <Reveal delay={60}>
+          <Card elevated style={styles.wantInCard}>
+            <Text style={styles.cardTitle}>Want in?</Text>
+            <Text style={styles.cardBody}>
+              Sign up (or create a new account) and pick "Sponsor" during setup to set your giving
+              preferences and open the donor feed.
+            </Text>
+          </Card>
+        </Reveal>
+
+        <Reveal delay={110}>
+          <Text style={styles.statsHeading}>Why this matters</Text>
+          <View style={[styles.statStrip, isDesktop && styles.statStripDesktop]}>
+            {MISSION_STATS.map((stat, i) => (
+              <React.Fragment key={stat.value}>
+                {isDesktop && i > 0 ? <View style={styles.statDivider} /> : null}
+                <View style={isDesktop ? styles.statCellDesktop : styles.statRow}>
+                  <Text style={styles.statValue}>{stat.value}</Text>
+                  <Text style={styles.statLabel}>{stat.label}</Text>
+                </View>
+              </React.Fragment>
+            ))}
+          </View>
+        </Reveal>
       </View>
-      <Text style={styles.title}>Fund a real Shabbat table</Text>
-      <Text style={styles.subtitle}>
-        Browse hosts who need help covering their dinner's budget, fund the ones that speak to you,
-        and see the dinner actually happen.
-      </Text>
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Want in?</Text>
-        <Text style={styles.cardBody}>
-          Sign up (or create a new account) and pick "Sponsor" during setup to set your giving
-          preferences and open the donor feed.
-        </Text>
-      </View>
-      <Text style={styles.statsHeading}>Why this matters</Text>
-      {MISSION_STATS.map((stat) => (
-        <View key={stat.value} style={styles.statRow}>
-          <Text style={styles.statValue}>{stat.value}</Text>
-          <Text style={styles.statLabel}>{stat.label}</Text>
-        </View>
-      ))}
     </Screen>
   );
 }
@@ -140,6 +157,8 @@ export default function Sponsor() {
 }
 
 const styles = StyleSheet.create({
+  upsellWrap: { maxWidth: 560, alignSelf: "center", width: "100%" },
+  upsellWrapDesktop: { paddingVertical: spacing.xxl },
   iconWrap: {
     width: 56,
     height: 56,
@@ -151,18 +170,15 @@ const styles = StyleSheet.create({
   },
   title: { ...typography.h1, color: colors.textPrimary, marginTop: 2, marginBottom: spacing.sm },
   subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.lg },
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
-    padding: spacing.md,
-    marginBottom: spacing.xl,
-  },
+  wantInCard: { marginBottom: spacing.xl },
   cardTitle: { ...typography.bodyBold, color: colors.textPrimary, marginBottom: spacing.xs },
   cardBody: { ...typography.body, color: colors.textSecondary },
   statsHeading: { ...typography.h3, color: colors.textPrimary, marginBottom: spacing.md },
+  statStrip: {},
+  statStripDesktop: { flexDirection: "row", alignItems: "flex-start" },
   statRow: { flexDirection: "row", alignItems: "baseline", marginBottom: spacing.md, gap: spacing.sm },
+  statCellDesktop: { flex: 1, paddingHorizontal: spacing.md },
+  statDivider: { width: 1, alignSelf: "stretch", backgroundColor: colors.border },
   statValue: { ...typography.h2, color: colors.brand, width: 90 },
   statLabel: { ...typography.body, color: colors.textSecondary, flex: 1 },
   feedHeader: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
