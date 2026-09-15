@@ -29,7 +29,7 @@ const ROLE_COPY: Record<Role, { title: string; subtitle: string }> = {
 // why this is a link to click rather than a code to type.
 export default function EmailEntry() {
   const { requestOtp } = useAuth();
-  const { role } = useLocalSearchParams<{ role?: Role }>();
+  const { role, redirectTo } = useLocalSearchParams<{ role?: Role; redirectTo?: string }>();
   const copy = role ? ROLE_COPY[role] : null;
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -48,7 +48,7 @@ export default function EmailEntry() {
         // which simulates success with any 6-digit code.
         setSent(true);
       } else {
-        router.push({ pathname: "/(auth)/verify", params: { email } });
+        router.push({ pathname: "/(auth)/verify", params: { email, ...(redirectTo ? { redirectTo } : {}) } });
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong sending the link.");

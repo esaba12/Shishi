@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { StyleSheet, Text } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/ui/Screen";
 import { TextField } from "@/components/ui/TextField";
@@ -14,6 +14,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 // AuthContext.requestOtp. Same magic-link-on-web / code-on-demo split as signup.
 export default function Login() {
   const { requestOtp } = useAuth();
+  const { redirectTo } = useLocalSearchParams<{ redirectTo?: string }>();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +28,7 @@ export default function Login() {
       if (isSupabaseConfigured) {
         setSent(true);
       } else {
-        router.push({ pathname: "/(auth)/verify", params: { email } });
+        router.push({ pathname: "/(auth)/verify", params: { email, ...(redirectTo ? { redirectTo } : {}) } });
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong sending the link.");

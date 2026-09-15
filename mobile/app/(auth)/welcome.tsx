@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/ui/Screen";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
@@ -13,12 +13,16 @@ import type { Role } from "@/types";
 
 export default function Welcome() {
   const { isDesktop } = useResponsive();
+  // Set when this screen was reached via the "sign in to see this dinner" prompt (dinner/[id]) — carried
+  // through to email/login so verify.tsx can resume here once signed in. Demo/dev-mode only; the live
+  // magic-link path resumes via emailRedirectTo instead (see AuthContext.requestOtp).
+  const { redirectTo } = useLocalSearchParams<{ redirectTo?: string }>();
 
   function getStarted(role?: Role) {
-    router.push(role ? { pathname: "/(auth)/email", params: { role } } : "/(auth)/email");
+    router.push({ pathname: "/(auth)/email", params: { ...(role ? { role } : {}), ...(redirectTo ? { redirectTo } : {}) } });
   }
   function logIn() {
-    router.push("/(auth)/login");
+    router.push({ pathname: "/(auth)/login", params: redirectTo ? { redirectTo } : undefined });
   }
   function demo() {
     router.push("/(auth)/demo-role");

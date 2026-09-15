@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export default function VerifyOtp() {
-  const { email } = useLocalSearchParams<{ email: string }>();
+  const { email, redirectTo } = useLocalSearchParams<{ email: string; redirectTo?: string }>();
   const { verifyOtp } = useAuth();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,8 +21,10 @@ export default function VerifyOtp() {
     try {
       await verifyOtp(email, code);
       // Let index.tsx decide: returning users (profile already exists) go to the main app,
-      // new users fall through to onboarding — verifyOtp resolves only once that's known.
-      router.replace("/");
+      // new users fall through to onboarding — verifyOtp resolves only once that's known. redirectTo
+      // rides along as a param rather than being acted on here, since `profile` in this component's
+      // closure is still stale immediately after verifyOtp resolves.
+      router.replace({ pathname: "/", params: redirectTo ? { redirectTo } : undefined });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Invalid code, try again.");
     } finally {

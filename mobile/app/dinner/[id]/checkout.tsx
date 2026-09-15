@@ -60,8 +60,9 @@ export default function Checkout() {
         return;
       }
       await confirmRsvp();
-    } catch {
-      show(t("checkout.failed"), "error");
+    } catch (e) {
+      const msg = e instanceof Error && e.message.includes("full") ? e.message : t("checkout.failed");
+      show(msg, "error");
     } finally {
       setLoading(false);
     }

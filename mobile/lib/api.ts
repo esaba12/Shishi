@@ -43,8 +43,8 @@ export function isAddressRevealed(dinner: Pick<Dinner, "date" | "startTime">): b
 // anyone who isn't the host of an already-passed RLS row filter. fetchDinnerAddress() below, via the
 // get_dinner_address RPC, is the only way to actually read it.
 const DINNER_COLUMNS =
-  "id, host_id, date, start_time, capacity, area, kosher_level, cost_per_head, is_free, description, " +
-  "approval_mode, budget_needed, seeking_sponsorship, dinner_type_tags, sponsor_approved, " +
+  "id, host_id, date, start_time, capacity, seats_taken, area, kosher_level, cost_per_head, is_free, " +
+  "description, approval_mode, budget_needed, seeking_sponsorship, dinner_type_tags, sponsor_approved, " +
   "amount_funded, status, created_at";
 const DINNER_SELECT = `${DINNER_COLUMNS}, host:profiles!dinners_host_id_fkey(name, photo_url, host_details(dinners_hosted_count))`;
 

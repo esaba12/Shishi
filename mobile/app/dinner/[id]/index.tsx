@@ -12,6 +12,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { TextField } from "@/components/ui/TextField";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
 import { SuccessOverlay } from "@/components/ui/SuccessOverlay";
 import { colors, radii, spacing, typography, elevation } from "@/constants/theme";
@@ -116,8 +117,12 @@ export default function DinnerDetail() {
         dinner.approvalMode === "auto_accept" ? "You're in — see you Friday!" : "Request sent to the host."
       );
       await load();
-    } catch {
-      show("Couldn't complete your RSVP. Please try again.", "error");
+    } catch (e) {
+      const msg =
+        e instanceof Error && e.message.includes("full")
+          ? e.message
+          : "Couldn't complete your RSVP. Please try again.";
+      show(msg, "error");
     } finally {
       setSubmitting(false);
     }
@@ -156,7 +161,7 @@ export default function DinnerDetail() {
     }
   }
 
-  if (loading || !dinner) {
+  if (loading) {
     return (
       <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
         <View style={styles.headerWrap}>
@@ -168,6 +173,33 @@ export default function DinnerDetail() {
           <Skeleton width="100%" height={64} radius={radii.md} style={{ marginTop: spacing.lg }} />
           <Skeleton width="100%" height={200} radius={radii.lg} style={{ marginTop: spacing.lg }} />
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!dinner) {
+    return (
+      <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+        <View style={styles.headerWrap}>
+          <Header title={t("dinner.title")} />
+        </View>
+        {profile ? (
+          <EmptyState
+            icon="calendar-outline"
+            title="This dinner isn't available anymore"
+            description="It may have been cancelled or the link may be out of date."
+          />
+        ) : (
+          <EmptyState
+            icon="log-in-outline"
+            title="Sign in to see this dinner"
+            description="Create an account or log in to view the details and RSVP."
+            actionLabel="Sign in"
+            onAction={() =>
+              router.push({ pathname: "/(auth)/welcome", params: { redirectTo: `/dinner/${id}` } })
+            }
+          />
+        )}
       </SafeAreaView>
     );
   }

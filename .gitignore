@@ -1,5 +1,6 @@
 # Supabase CLI local link/session state (machine-specific, not project source).
 supabase/.temp/
+supabase/.branches/
 
 # Claude Code local tooling state (settings, worktrees) — machine-specific, not project source.
 .claude/

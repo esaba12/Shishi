@@ -159,7 +159,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email,
       options: {
         shouldCreateUser: mode === "signup",
-        ...(Platform.OS === "web" ? { emailRedirectTo: window.location.origin } : {}),
+        // Preserve the full path (not just the origin) so a magic link clicked from, say, a shared
+        // dinner page returns the browser to that same page already signed in, rather than the root.
+        ...(Platform.OS === "web" ? { emailRedirectTo: window.location.href } : {}),
       },
     });
     if (error) throw error;
