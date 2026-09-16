@@ -10,6 +10,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { colors, spacing, typography } from "@/constants/theme";
 import { onboardingStepCount } from "@/lib/onboardingSteps";
 import { useOnboarding } from "@/context/OnboardingContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { Role } from "@/types";
 
 const ROLE_OPTIONS: {
@@ -50,6 +52,7 @@ export default function RoleSelect() {
 
   function handleContinue() {
     setRoles(selected);
+    track(AnalyticsEvent.OnboardingRoleSelected, { roles: selected, role_count: selected.length });
     router.push("/(onboarding)/attendee");
   }
 

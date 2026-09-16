@@ -15,10 +15,17 @@ import { MISSION_STATS } from "@/constants/options";
 import { fetchSponsorFeed } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useResponsive } from "@/lib/responsive";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { Dinner } from "@/types";
 
 function NonSponsorUpsell() {
   const { isDesktop } = useResponsive();
+
+  useEffect(() => {
+    track(AnalyticsEvent.DonorFeedUpsellViewed);
+  }, []);
+
   return (
     <Screen fullBleed={isDesktop}>
       <View style={[styles.upsellWrap, isDesktop && styles.upsellWrapDesktop]}>
@@ -83,6 +90,7 @@ function DonorFeed() {
         dinnerTypePrefs: sponsorDetails?.dinnerTypePrefs ?? [],
       });
       setDinners(result);
+      track(AnalyticsEvent.DonorFeedViewed, { dinner_count: result.length });
     } catch {
       show("Couldn't load the donor feed. Pull to try again.", "error");
     } finally {

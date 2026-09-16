@@ -7,6 +7,8 @@ import { SelectCard } from "@/components/ui/SelectCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { colors, spacing, typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { Role } from "@/types";
 
 const PERSONAS: { role: Role; title: string; description: string; icon: "restaurant-outline" | "home-outline" | "heart-outline" }[] = [
@@ -38,6 +40,7 @@ export default function DemoRole() {
 
   function handleContinue() {
     continueAsDemoUser(selected);
+    track(AnalyticsEvent.DemoPersonaSelected, { persona: selected });
     router.replace("/(tabs)");
   }
 

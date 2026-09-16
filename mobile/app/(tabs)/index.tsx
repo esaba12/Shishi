@@ -17,6 +17,8 @@ import { t } from "@/lib/i18n";
 import { useResponsive } from "@/lib/responsive";
 import { fetchDinners } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import { RADIUS_OPTIONS, TEL_AVIV_REGION, haversineDistanceKm, pseudoCoordsForDinner, type LatLng } from "@/lib/geo";
 import type { Dinner } from "@/types";
 import type { KosherLevel } from "@/types/database";
@@ -42,11 +44,13 @@ export default function Discover() {
     try {
       const result = await fetchDinners(kosherFilter ? { kosherLevel: kosherFilter } : {});
       setDinners(result);
+      track(AnalyticsEvent.DiscoverViewed, { kosher_filter: kosherFilter, radius_km: radiusKm, view });
     } catch {
       show("Couldn't load dinners. Pull to try again.", "error");
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kosherFilter, show]);
 
   useEffect(() => {

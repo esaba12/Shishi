@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/ui/Screen";
@@ -9,6 +9,8 @@ import { DesktopLanding } from "@/components/landing/DesktopLanding";
 import { colors, spacing, typography } from "@/constants/theme";
 import { isSupabaseConfigured } from "@/lib/env";
 import { useResponsive } from "@/lib/responsive";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { Role } from "@/types";
 
 export default function Welcome() {
@@ -17,6 +19,11 @@ export default function Welcome() {
   // through to email/login so verify.tsx can resume here once signed in. Demo/dev-mode only; the live
   // magic-link path resumes via emailRedirectTo instead (see AuthContext.requestOtp).
   const { redirectTo } = useLocalSearchParams<{ redirectTo?: string }>();
+
+  useEffect(() => {
+    track(AnalyticsEvent.WelcomeViewed, { is_desktop: isDesktop, demo_available: !isSupabaseConfigured });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function getStarted(role?: Role) {
     router.push({ pathname: "/(auth)/email", params: { ...(role ? { role } : {}), ...(redirectTo ? { redirectTo } : {}) } });

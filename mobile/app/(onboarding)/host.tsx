@@ -9,6 +9,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { colors, spacing, typography } from "@/constants/theme";
 import { onboardingStepCount, onboardingStepIndex } from "@/lib/onboardingSteps";
 import { useOnboarding } from "@/context/OnboardingContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 
 export default function HostOnboarding() {
   const { draft, setHostDetails } = useOnboarding();
@@ -17,6 +19,7 @@ export default function HostOnboarding() {
 
   function handleContinue() {
     setHostDetails({ bio, homeVibe });
+    track(AnalyticsEvent.OnboardingHostDetailsCompleted);
     if (draft.roles.includes("sponsor")) {
       router.push("/(onboarding)/sponsor-preferences");
     } else {

@@ -9,6 +9,8 @@ import { LogoMark } from "@/components/brand/Logo";
 import { colors, spacing, typography } from "@/constants/theme";
 import { useOnboarding } from "@/context/OnboardingContext";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 
 export default function OnboardingDone() {
   const { draft } = useOnboarding();
@@ -22,8 +24,14 @@ export default function OnboardingDone() {
       hostDetails: draft.hostDetails,
       sponsorDetails: draft.sponsorDetails,
     })
-      .then(() => setStatus("done"))
-      .catch(() => setStatus("error"));
+      .then(() => {
+        track(AnalyticsEvent.OnboardingCompleted, { roles: draft.roles });
+        setStatus("done");
+      })
+      .catch(() => {
+        track(AnalyticsEvent.OnboardingFailed, { roles: draft.roles });
+        setStatus("error");
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

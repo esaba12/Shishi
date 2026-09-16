@@ -18,6 +18,7 @@ import {
 } from "@expo-google-fonts/rubik";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/components/ui/Toast";
+import { AnalyticsProvider } from "@/components/AnalyticsProvider";
 import { PaymentProvider } from "@/components/PaymentProvider";
 import { colors } from "@/constants/theme";
 // Side-effect import: sets active locale + RTL direction before anything renders.
@@ -55,10 +56,12 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ToastProvider>
         <AuthProvider>
-          <PaymentProvider>
-            <StatusBar style="dark" />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
-          </PaymentProvider>
+          <AnalyticsProvider>
+            <PaymentProvider>
+              <StatusBar style="dark" />
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+            </PaymentProvider>
+          </AnalyticsProvider>
         </AuthProvider>
       </ToastProvider>
     </SafeAreaProvider>

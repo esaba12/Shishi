@@ -11,6 +11,8 @@ import { colors, radii, spacing, typography } from "@/constants/theme";
 import { DINNER_TYPE_TAGS } from "@/constants/options";
 import { onboardingStepCount, onboardingStepIndex } from "@/lib/onboardingSteps";
 import { useOnboarding } from "@/context/OnboardingContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 
 export default function SponsorOnboarding() {
   const { draft, setSponsorDetails } = useOnboarding();
@@ -37,6 +39,9 @@ export default function SponsorOnboarding() {
       monthlyBudget: monthlyBudget ? Number(monthlyBudget) : null,
       locationPref,
       dinnerTypePrefs,
+    });
+    track(AnalyticsEvent.OnboardingSponsorDetailsCompleted, {
+      budget_ceiling: budgetCeiling ? Number(budgetCeiling) : null,
     });
     router.push("/(onboarding)/done");
   }

@@ -7,6 +7,8 @@ import { colors, radii, spacing, typography } from "@/constants/theme";
 import { fetchDinner, fetchMessages, sendMessage } from "@/lib/api";
 import { subscribeToDinnerMessages } from "@/lib/realtime";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { ChatMessage, Dinner } from "@/types";
 
 interface ConversationViewProps {
@@ -38,6 +40,12 @@ export function ConversationView({ dinnerId, counterpartId, showBackHeader = tru
     load();
   }, [load]);
 
+  // load() also re-runs after sending a message, so this fires once per conversation (not per
+  // message) by living in its own effect keyed on the conversation identity.
+  useEffect(() => {
+    track(AnalyticsEvent.ConversationOpened, { dinner_id: dinnerId });
+  }, [dinnerId, counterpartId]);
+
   useEffect(() => {
     const unsubscribe = subscribeToDinnerMessages(dinnerId, counterpartId, (message) => {
       setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
@@ -50,6 +58,7 @@ export function ConversationView({ dinnerId, counterpartId, showBackHeader = tru
     setSending(true);
     try {
       await sendMessage(dinnerId, profile.id, counterpartId, body.trim());
+      track(AnalyticsEvent.MessageSent, { dinner_id: dinnerId });
       setBody("");
       await load();
     } finally {

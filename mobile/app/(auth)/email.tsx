@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { colors, spacing, typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured } from "@/lib/env";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { Role } from "@/types";
 
 const ROLE_COPY: Record<Role, { title: string; subtitle: string }> = {
@@ -41,6 +43,10 @@ export default function EmailEntry() {
     setLoading(true);
     try {
       await requestOtp(email);
+      track(AnalyticsEvent.SignupEmailSubmitted, {
+        role: role ?? null,
+        mode: isSupabaseConfigured ? "magic_link" : "demo_code",
+      });
       if (isSupabaseConfigured) {
         // Live mode: there's no code to type — clicking the emailed link signs you in directly and
         // lands you back here already authenticated (lib/supabase.ts picks the session up from the

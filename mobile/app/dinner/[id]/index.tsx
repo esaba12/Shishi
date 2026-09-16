@@ -32,6 +32,8 @@ import {
 } from "@/lib/api";
 import { claimedQuantity, findMyClaim, isItemFulfilled, pledgedAmount } from "@/lib/potluck";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { Dinner, PotluckItem } from "@/types";
 
 function formatDate(date: string) {
@@ -85,6 +87,19 @@ export default function DinnerDetail() {
     load();
   }, [load]);
 
+  // load() also re-runs after RSVP/potluck actions to refresh state, so this fires once per dinner
+  // id (not on every refresh) by keying off dinner?.id rather than living inside load() itself.
+  useEffect(() => {
+    if (!dinner) return;
+    track(AnalyticsEvent.DinnerViewed, {
+      dinner_id: dinner.id,
+      is_free: dinner.isFree,
+      approval_mode: dinner.approvalMode,
+      seats_left: dinner.capacity - dinner.seatsTaken,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dinner?.id]);
+
   // exact_address isn't included in the dinner queries anymore (see DINNER_COLUMNS in lib/api.ts —
   // the DB revokes wildcard column access to it), so the real address — for the host, or an approved
   // attendee past the reveal window — has to come from the get_dinner_address RPC. Demo mode has no
@@ -106,6 +121,9 @@ export default function DinnerDetail() {
       router.push(`/dinner/${dinner.id}/checkout`);
       return;
     }
+    // Paid-dinner intent is already captured by CheckoutViewed when checkout.tsx mounts, so this only
+    // fires on the free-dinner path to avoid double-counting the same tap as two funnel events.
+    track(AnalyticsEvent.RsvpAttempted, { dinner_id: dinner.id });
     setSubmitting(true);
     try {
       await createRsvp(dinner.id, profile.id, {
@@ -116,6 +134,10 @@ export default function DinnerDetail() {
       setSuccessMessage(
         dinner.approvalMode === "auto_accept" ? "You're in — see you Friday!" : "Request sent to the host."
       );
+      track(AnalyticsEvent.RsvpCompleted, {
+        dinner_id: dinner.id,
+        auto_approved: dinner.approvalMode === "auto_accept",
+      });
       await load();
     } catch (e) {
       const msg =

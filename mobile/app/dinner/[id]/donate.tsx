@@ -15,6 +15,8 @@ import { fetchDinner } from "@/lib/api";
 import { useDonationCheckout } from "@/lib/donationCheckout";
 import { haptics } from "@/lib/haptics";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { Dinner } from "@/types";
 
 export default function Donate() {
@@ -36,6 +38,7 @@ export default function Donate() {
       setDinner(d);
       const remaining = d && d.budgetNeeded != null ? Math.max(0, d.budgetNeeded - d.amountFunded) : 0;
       if (remaining > 0) setAmount(String(remaining));
+      if (d) track(AnalyticsEvent.DonateViewed, { dinner_id: d.id, remaining_budget: remaining });
     });
   }, [id]);
 
@@ -48,6 +51,7 @@ export default function Donate() {
 
   async function handleDonate() {
     if (!dinner || !profile || !canSubmit) return;
+    track(AnalyticsEvent.DonateAttempted, { dinner_id: dinner.id, amount: Number(amount), anonymous });
     setSubmitting(true);
     try {
       const result = await donate({
@@ -60,9 +64,14 @@ export default function Donate() {
         message: message.trim() || null,
       });
       if (!result.ok) {
+        track(AnalyticsEvent.DonateFailed, {
+          dinner_id: dinner.id,
+          error: result.error ?? "unknown",
+        });
         show(result.error ?? "Donation failed, please try again.", "error");
         return;
       }
+      track(AnalyticsEvent.DonateCompleted, { dinner_id: dinner.id, amount: Number(amount), anonymous });
       haptics.success();
       setShowSuccess(true);
     } finally {

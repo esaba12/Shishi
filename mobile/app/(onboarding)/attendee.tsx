@@ -12,6 +12,8 @@ import { colors, spacing, typography } from "@/constants/theme";
 import { KOSHER_LEVELS, INTEREST_TAGS } from "@/constants/options";
 import { onboardingStepCount, onboardingStepIndex } from "@/lib/onboardingSteps";
 import { useOnboarding } from "@/context/OnboardingContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { KosherLevel } from "@/types/database";
 
 export default function AttendeeOnboarding() {
@@ -42,6 +44,7 @@ export default function AttendeeOnboarding() {
       interests,
       funFact,
     });
+    track(AnalyticsEvent.OnboardingProfileCompleted, { has_photo: !!photoUrl });
     if (draft.roles.includes("host")) {
       router.push("/(onboarding)/host");
     } else if (draft.roles.includes("sponsor")) {

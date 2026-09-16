@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { colors, spacing, typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured } from "@/lib/env";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 
 export default function VerifyOtp() {
   const { email, redirectTo } = useLocalSearchParams<{ email: string; redirectTo?: string }>();
@@ -20,6 +22,7 @@ export default function VerifyOtp() {
     setLoading(true);
     try {
       await verifyOtp(email, code);
+      track(AnalyticsEvent.OtpVerified);
       // Let index.tsx decide: returning users (profile already exists) go to the main app,
       // new users fall through to onboarding — verifyOtp resolves only once that's known. redirectTo
       // rides along as a param rather than being acted on here, since `profile` in this component's

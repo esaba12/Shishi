@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { colors, spacing, typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured } from "@/lib/env";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 
 // Mirrors app/(auth)/email.tsx but requests the OTP in "login" mode (shouldCreateUser: false), so
 // an email with no account gets a clear error instead of silently spinning up a new one — see
@@ -25,6 +27,7 @@ export default function Login() {
     setLoading(true);
     try {
       await requestOtp(email, "login");
+      track(AnalyticsEvent.LoginEmailSubmitted, { mode: isSupabaseConfigured ? "magic_link" : "demo_code" });
       if (isSupabaseConfigured) {
         setSent(true);
       } else {

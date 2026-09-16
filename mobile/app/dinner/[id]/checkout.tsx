@@ -16,6 +16,8 @@ import { isStripeConfigured } from "@/lib/env";
 import { useDinnerCheckout } from "@/lib/payments";
 import { haptics } from "@/lib/haptics";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@/lib/analytics";
+import { AnalyticsEvent } from "@/lib/analyticsEvents";
 import type { Dinner } from "@/types";
 
 function formatDate(date: string) {
@@ -36,7 +38,12 @@ export default function Checkout() {
   const [showSuccess, setShowSuccess] = useState(false);
 
   useEffect(() => {
-    fetchDinner(id).then(setDinner).catch(() => show("Couldn't load this dinner.", "error"));
+    fetchDinner(id)
+      .then((d) => {
+        setDinner(d);
+        if (d) track(AnalyticsEvent.CheckoutViewed, { dinner_id: d.id, amount: d.costPerHead });
+      })
+      .catch(() => show("Couldn't load this dinner.", "error"));
   }, [id, show]);
 
   async function confirmRsvp() {
@@ -51,17 +58,27 @@ export default function Checkout() {
 
   async function handlePay() {
     if (!dinner) return;
+    track(AnalyticsEvent.CheckoutPaymentAttempted, { dinner_id: dinner.id, amount: dinner.costPerHead });
     setLoading(true);
     try {
       // Payment is platform-specific (native PaymentSheet / web); RSVP + navigation stay here.
       const result = await pay(dinner);
       if (!result.ok) {
+        track(AnalyticsEvent.CheckoutPaymentFailed, {
+          dinner_id: dinner.id,
+          error: result.error ?? "unknown",
+        });
         show(result.error ?? t("checkout.failed"), "error");
         return;
       }
       await confirmRsvp();
+      track(AnalyticsEvent.CheckoutPaymentCompleted, { dinner_id: dinner.id, amount: dinner.costPerHead });
     } catch (e) {
       const msg = e instanceof Error && e.message.includes("full") ? e.message : t("checkout.failed");
+      track(AnalyticsEvent.CheckoutPaymentFailed, {
+        dinner_id: dinner.id,
+        error: e instanceof Error ? e.message : "unknown",
+      });
       show(msg, "error");
     } finally {
       setLoading(false);
