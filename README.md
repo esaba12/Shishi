@@ -38,7 +38,7 @@ flowchart TD
     end
 
     AUTH["Supabase Auth - email + OAuth"]
-    PG[("Postgres - 20 tables, RLS on every one")]
+    PG[("Postgres - 10 tables, RLS on every one")]
 
     subgraph edge["Supabase Edge Functions - Deno"]
         PI["create-payment-intent"]
@@ -91,8 +91,8 @@ account types; they're flags on a `profile`, because the same person often hosts
 and attends the next. Modeling them as three user tables would have made the common case
 the hard case.
 
-**Row Level Security on all 20 tables.** Every table enables RLS with policies scoping
-access to the requesting user, 52 policies total. A dinner guest list, a private message
+**Row Level Security on all 10 tables.** Every table enables RLS with policies scoping
+access to the requesting user, 26 policies total. A dinner guest list, a private message
 thread, and a sponsor's donation history are all things the database itself refuses to
 hand to the wrong account, independent of client code.
 
