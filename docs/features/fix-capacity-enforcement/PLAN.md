@@ -85,3 +85,17 @@ possible, extend the trigger to `before insert or update`.
 4. Cancel an approved RSVP; confirm `seats_taken` decrements and a new RSVP can now succeed.
 5. Confirm demo mode (`isSupabaseConfigured === false`) still works unchanged, since it never touches these
    triggers.
+
+## Gap found after ship (December 14)
+
+The cap as shipped (`20260914090000_dinner_seats_taken.sql`) fires only `before insert`, so a *status
+change* can over-fill a dinner: setting an existing rsvp — for example one the host had declined — back to
+`pending`/`approved` skips the check entirely, and the recount trigger then writes `seats_taken` above
+`capacity`. Reproduced on a scratch Postgres 14 with capacity 2 and an approved/declined/approved row
+set: approving the declined row left `seats_taken = 3`. `20261214190000_rsvp_capacity_on_update.sql`
+extends the same function to `before insert or update`, treating a row that already held a seat on the
+same dinner as not consuming a new one, and re-checking when an rsvp moves to a different dinner.
+Verified on the same scratch database: approving a declined row on a full dinner is rejected, approving a
+`pending` row that already holds a seat still works, a freed seat lets the next approval through, moving
+an rsvp onto a full dinner is rejected, and decline/delete still recount. Verification item 3 above
+should be read as covering updates too.
